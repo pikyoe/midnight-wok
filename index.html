@@ -1675,7 +1675,7 @@
     state.fever = 0;
     state.feverTimer = 0;
     state.seats = [null, null, null];
-    state.spawnTimers = [0.2, 1.2, 2.4];
+    state.spawnTimers = [0.2, 1.7, 3.4];
     state.paused = false;
     state.kuroBonusCount = 0;
     clearWok(false);
@@ -1737,9 +1737,9 @@
     }
     state.wok.items.push(id);
     if (state.wok.items.length === 1) {
-      state.wok.cook = 8;
+      state.wok.cook = 12;
     } else {
-      state.wok.cook = Math.max(10, state.wok.cook - 7);
+      state.wok.cook = Math.max(10, state.wok.cook - 4);
     }
 
     if (btnEl) {
@@ -1871,7 +1871,7 @@
         inner.classList.add('happy');
       }
       state.seats[seatIdx] = null;
-      state.spawnTimers[seatIdx] = Math.max(0.4, 1.5 - state.phase * 0.35);
+      state.spawnTimers[seatIdx] = Math.max(0.7, 2.0 - state.phase * 0.4);
       clearWok(false);
       updateHUD();
       setTimeout(() => { if (!state.seats[seatIdx]) renderSeat(seatIdx); }, 360);
@@ -1879,10 +1879,10 @@
       // WRONG / BURNT / UNDERCOOKED
       const reason = state.wok.burnt ? 'BURNT!' : (!isReady ? 'STILL RAW!' : 'WRONG MIX!');
       state.streak = 0;
-      const penalty = reason === 'STILL RAW!' ? 15 : 30;
+      const penalty = reason === 'STILL RAW!' ? 10 : 20;
       state.score = Math.max(0, state.score - penalty);
       state.fever = Math.max(0, state.fever - 15);
-      seat.patienceLeft = Math.max(0, seat.patienceLeft - 6);
+      seat.patienceLeft = Math.max(0, seat.patienceLeft - 4);
       spawnFloatingText(p1.x, p1.y + 26, `-$${penalty}`, '#FF7B6B');
       const quip = seat.cust.quipsBad[Math.floor(Math.random() * seat.cust.quipsBad.length)];
       showSeatQuip(seatIdx, quip);
@@ -1924,7 +1924,7 @@
     if (state.phase >= 3) recPool = recPool.concat(recPool.filter(r => r.req.length >= 4));
     else if (state.phase === 2) recPool = recPool.concat(recPool.filter(r => r.req.length >= 3));
     const rec = recPool[Math.floor(Math.random() * recPool.length)];
-    const maxPat = Math.max(9, cust.patience * 0.65 - (state.phase - 1) * 2.6);
+    const maxPat = Math.max(12, cust.patience * [0.92, 0.79, 0.65][state.phase - 1]);
 
     state.seats[idx] = {
       cust,
@@ -2088,7 +2088,7 @@
       saveBest(key, state.score);
     }
 
-    const T = state.mode === 'endless' ? [3500, 2400, 1400] : (state.mode === 'party' ? [3000, 2100, 1200] : [2600, 1800, 1100]);
+    const T = state.mode === 'endless' ? [4300, 2700, 1100] : (state.mode === 'party' ? [3800, 2200, 1000] : [3400, 1750, 800]);
     let rank = 'C', msg = 'Keep practicing your toss timing!';
     if (state.score >= T[0]) { rank = 'S'; msg = 'Legendary Wok Master of the Night Market!'; }
     else if (state.score >= T[1]) { rank = 'A'; msg = 'The whole alley is cheering for seconds!'; }
@@ -2195,11 +2195,11 @@
           // Customer left angry
           const p1 = centerOf(seatEls[i]);
           spawnFloatingText(p1.x, p1.y - 14, 'LEFT ANGRY!', '#FF7B6B');
-          if (state.mode !== 'endless') state.score = Math.max(0, state.score - 40);
+          if (state.mode !== 'endless') state.score = Math.max(0, state.score - 20);
           audio.playMiss();
           state.streak = 0;
           state.seats[i] = null;
-          state.spawnTimers[i] = 1.0;
+          state.spawnTimers[i] = 1.6;
           renderSeat(i);
           if (state.mode === 'endless') {
             state.lives--;
@@ -2215,7 +2215,7 @@
 
     // Wok Cooking Simulation
     if (state.wok.items.length > 0 && !state.wok.burnt) {
-      const cookRate = state.feverTimer > 0 ? 24 : 19;
+      const cookRate = state.feverTimer > 0 ? 28 : 23;
       state.wok.cook += cookRate * dt;
       const isBurning = state.wok.cook >= 104;
       audio.updateSizzle(isBurning ? 1.0 : 0.6, isBurning);
