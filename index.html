@@ -944,7 +944,7 @@
   /* Announcement Banner */
   .banner {
     position: absolute;
-    top: 38%;
+    top: 30%;
     left: 50%;
     transform: translate(-50%, -50%) scale(0.75);
     background: linear-gradient(180deg, #FFE082, #F59E0B);
@@ -1006,6 +1006,32 @@
     .customers-row { height: clamp(138px, 26dvh, 215px); }
     .customer-img { height: clamp(78px, 15dvh, 122px); }
     .counter-lip { height: 12px; }
+  }
+
+  .btn-party { background: linear-gradient(180deg, #2EC4B6 0%, #0F8B8D 100%); color:#fff; }
+  .party-bar { display:none; position:relative; z-index:26; margin:0 auto; width:min(960px,98vw);
+    justify-content:space-between; gap:8px; padding:0 10px; pointer-events:none; }
+  .party-bar.visible { display:flex; }
+  .party-tag { font-size:12px; font-weight:900; color:#fff; border:2.5px solid var(--ink);
+    border-radius:999px; padding:4px 12px; box-shadow:0 3px 0 var(--ink); white-space:nowrap; }
+  .party-tag.p1 { background:#D93B2B; } .party-tag.p2 { background:#0F8B8D; }
+  #gameRoot.party .prep-group:first-child .ing-btn { outline:3px solid rgba(217,59,43,.75); }
+  #gameRoot.party .prep-group:last-child .ing-btn { outline:3px solid rgba(15,139,141,.85); }
+  .party-tag kbd, .btn-trash kbd { color: var(--ink); }
+  .fever-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:8px; font-weight:900; letter-spacing:.14em; color:#FFF7E8; text-shadow:0 1px 2px #000; pointer-events:none; }
+  .pause-overlay { position:absolute; inset:0; z-index:38; display:none; align-items:center; justify-content:center;
+    background:rgba(16,8,4,.55); backdrop-filter:blur(3px); }
+  .pause-overlay.visible { display:flex; }
+  .pause-card { background:linear-gradient(180deg,#FFF9EE,#F5E5C7); border:3.5px solid var(--ink); border-radius:22px;
+    padding:22px 30px; text-align:center; box-shadow:0 8px 0 var(--ink); }
+  .pause-card h2 { margin:0 0 6px; font-size:30px; font-weight:900; }
+  .pause-card p { margin:0 0 14px; font-weight:700; color:var(--ink-soft); }
+  @media (max-width:720px) {
+    .action-pill-btn { min-height:44px; padding:8px 16px; font-size:13px; }
+    .party-tag { font-size:10px; padding:3px 8px; flex:1; text-align:center; overflow:hidden; text-overflow:ellipsis; }
+    .party-tag kbd { display:none; }
+    .banner { top:26%; }
   }
 
   /* Short screens (landscape phones, browser chrome eating height) */
@@ -1073,10 +1099,15 @@
   </div>
 
   <div class="fever-track" id="feverTrack">
-    <div class="fever-fill" id="feverFill"></div>
+    <div class="fever-fill" id="feverFill"></div><span class="fever-label">RUSH HOUR METER</span>
   </div>
 
   <div class="banner" id="banner">PEAK RUSH!</div>
+
+  <div class="party-bar" id="partyBar">
+    <span class="party-tag p1">P1 &#128308; LEFT BOWLS <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> + TOSS <kbd>SPACE</kbd></span>
+    <span class="party-tag p2">P2 &#128309; RIGHT BOWLS <kbd>7</kbd><kbd>8</kbd><kbd>9</kbd> + SERVE <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> + DUMP <kbd>0</kbd></span>
+  </div>
 
   <!-- Stage: 3 Customer Seats -->
   <div class="stage-area">
@@ -1147,7 +1178,7 @@
       <p class="tagline">Toss the iron wok under the night-market lanterns. Serve sizzling orders fast before patience runs dry!</p>
 
       <div class="how-row">
-        <div class="how-step"><b>1. ADD</b>Tap bowls (<kbd>1</kbd>–<kbd>6</kbd>) to fill the wok</div>
+        <div class="how-step"><b>1. ADD</b>Tap bowls (<kbd>1</kbd>–<kbd>6</kbd>); 2P: P1 left, P2 right</div>
         <div class="how-step"><b>2. TOSS</b>Hit <kbd>SPACE</kbd> at green for <em>Wok Hei!</em></div>
         <div class="how-step"><b>3. SERVE</b>Click guest (<kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>) to score</div>
       </div>
@@ -1155,10 +1186,16 @@
       <div class="btn-stack">
         <button class="btn btn-primary" id="btnStartShift">NIGHT SHIFT (90s)</button>
         <button class="btn btn-secondary" id="btnStartEndless">ENDLESS RUSH (3 LIVES)</button>
+        <button class="btn btn-party" id="btnStartParty">2P PARTY CO-OP (90s)</button>
       </div>
 
       <div class="hint-line" id="titleBest">BEST SHIFT: $0</div>
     </div>
+  </div>
+
+  <div class="pause-overlay" id="pauseOverlay">
+    <div class="pause-card"><h2>PAUSED</h2><p>Press <kbd>P</kbd> or <kbd>ESC</kbd> to keep cooking</p>
+    <button class="btn btn-primary" id="btnResume">RESUME</button></div>
   </div>
 
   <!-- End Overlay -->
@@ -1255,8 +1292,8 @@
     { name: 'Spicy Noodle', req: ['noodle', 'chili', 'egg'], minPhase: 1, basePay: 55 },
     { name: 'Garlic Fried Rice', req: ['rice', 'egg', 'scallion'], minPhase: 2, basePay: 60 },
     { name: 'Fire Shrimp', req: ['shrimp', 'chili', 'scallion'], minPhase: 2, basePay: 65 },
-    { name: 'Midnight Combo', req: ['noodle', 'shrimp', 'egg', 'scallion'], minPhase: 3, basePay: 85 },
-    { name: 'Dragon Rice', req: ['rice', 'shrimp', 'chili', 'egg'], minPhase: 3, basePay: 90 }
+    { name: 'Midnight Combo', req: ['noodle', 'shrimp', 'egg', 'scallion'], minPhase: 2, basePay: 85 },
+    { name: 'Dragon Rice', req: ['rice', 'shrimp', 'chili', 'egg'], minPhase: 2, basePay: 90 }
   ];
 
   const KURO_RECIPES = [
@@ -1530,11 +1567,15 @@
       cook: 0,       // 0..135 (70..102 is READY, >102 burning, >=132 burnt)
       wokHei: false, // true if tossed inside golden sweet spot
       burnt: false,
-      tossCd: 0
+      tossCd: 0,
+      rescues: 0
     },
     bannerTimer: 0,
+    paused: false,
+    kuroBonusCount: 0,
     bestShift: loadBest('mw_best_shift'),
-    bestEndless: loadBest('mw_best_endless')
+    bestEndless: loadBest('mw_best_endless'),
+    bestParty: loadBest('mw_best_party')
   };
 
   function resize() {
@@ -1562,6 +1603,22 @@
       });
       (ing.side === 'left' ? prepLeft : prepRight).appendChild(btn);
     }
+  }
+
+  const PARTY_KEYS = { noodle:'1', rice:'2', egg:'3', shrimp:'7', chili:'8', scallion:'9' };
+  function refreshKeyLabels() {
+    for (const ing of INGREDIENTS) {
+      const el = document.querySelector('#ing_' + ing.id + ' .ing-key');
+      if (el) el.textContent = state.mode === 'party' ? PARTY_KEYS[ing.id] : ing.key;
+    }
+    btnToss.innerHTML = state.mode === 'party' ? 'P1 TOSS <kbd>SPACE</kbd>' : 'TOSS <kbd>SPACE</kbd>';
+    btnTrash.innerHTML = state.mode === 'party' ? 'P2 DUMP <kbd>0</kbd>' : 'DUMP <kbd>T</kbd>';
+  }
+  function setPaused(v) {
+    if (state.screen !== 'playing') return;
+    state.paused = v;
+    document.getElementById('pauseOverlay').classList.toggle('visible', v);
+    if (v) audio.updateSizzle(0, false);
   }
 
   function showBanner(text, dur = 1.15) {
@@ -1618,14 +1675,16 @@
     state.fever = 0;
     state.feverTimer = 0;
     state.seats = [null, null, null];
-    state.spawnTimers = [0.2, 2.0, 3.8];
+    state.spawnTimers = [0.2, 1.2, 2.4];
+    state.paused = false;
+    state.kuroBonusCount = 0;
     clearWok(false);
 
     gameRoot.classList.remove('fever');
     titleOverlay.classList.add('hidden');
     endOverlay.classList.add('hidden');
     hudScorePill.style.display = 'inline-flex';
-    hudTimerPill.style.display = mode === 'shift' ? 'inline-flex' : 'none';
+    hudTimerPill.style.display = mode === 'endless' ? 'none' : 'inline-flex';
     hudLivesPill.style.display = mode === 'endless' ? 'inline-flex' : 'none';
     feverTrack.classList.add('visible');
     btnHome.style.display = 'inline-flex';
@@ -1633,7 +1692,11 @@
 
     renderSeats();
     updateHUD();
-    showBanner(mode === 'shift' ? 'OPEN FOR BUSINESS!' : 'ENDLESS RUSH!', 1.1);
+    gameRoot.classList.toggle('party', mode === 'party');
+    document.getElementById('partyBar').classList.toggle('visible', mode === 'party');
+    document.getElementById('pauseOverlay').classList.remove('visible');
+    refreshKeyLabels();
+    showBanner(mode === 'party' ? '2P CO-OP! P1 LEFT, P2 RIGHT!' : (mode === 'shift' ? 'OPEN FOR BUSINESS!' : 'ENDLESS RUSH!'), 1.3);
     audio.playBell();
   }
 
@@ -1648,9 +1711,13 @@
     hudComboPill.style.display = 'none';
     hudFeverPill.style.display = 'none';
     feverTrack.classList.remove('visible');
+    gameRoot.classList.remove('party');
+    document.getElementById('partyBar').classList.remove('visible');
+    state.paused = false;
+    document.getElementById('pauseOverlay').classList.remove('visible');
     btnHome.style.display = 'none';
     btnRestart.style.display = 'none';
-    document.getElementById('titleBest').textContent = `BEST SHIFT: $${state.bestShift}  •  ENDLESS: $${state.bestEndless}`;
+    document.getElementById('titleBest').textContent = `BEST SHIFT: $${state.bestShift}  •  ENDLESS: $${state.bestEndless}  •  2P PARTY: $${state.bestParty}`;
     audio.updateSizzle(0, false);
   }
 
@@ -1672,7 +1739,7 @@
     if (state.wok.items.length === 1) {
       state.wok.cook = 8;
     } else {
-      state.wok.cook = Math.min(state.wok.cook, 82);
+      state.wok.cook = Math.max(10, state.wok.cook - 7);
     }
 
     if (btnEl) {
@@ -1701,23 +1768,25 @@
 
     const wc = centerOf(wokWrap);
     // Sweet spot check for Wok Hei!
-    const inSweetSpot = state.wok.cook >= 42 && state.wok.cook <= 98;
+    const inSweetSpot = state.wok.cook >= 65 && state.wok.cook <= 90;
     let triggeredWokHei = false;
     if (inSweetSpot && !state.wok.wokHei) {
       state.wok.wokHei = true;
       triggeredWokHei = true;
       state.wokHeiCount++;
-      spawnFloatingText(wc.x, wc.y - 54, 'WOK HEI! +25%', '#FFD166');
+      spawnFloatingText(wc.x, wc.y - 54, 'WOK HEI! +15%', '#FFD166');
       spawnParticles(wc.x, wc.y - 10, '#FFD166', 18, 220, 5.5, false);
     } else {
       spawnParticles(wc.x, wc.y - 6, '#FF9E2C', 10, 150, 4.5, true);
     }
 
     // Toss advances cook smoothly and prevents instant burning if caught in time
-    if (state.wok.cook < 74) {
-      state.wok.cook = Math.min(82, state.wok.cook + 22);
-    } else if (state.wok.cook > 96) {
-      state.wok.cook = 86; // Cool back into the golden serving zone!
+    if (state.wok.cook < 65) {
+      state.wok.cook = Math.min(78, state.wok.cook + 13);
+    } else if (state.wok.cook > 96 && state.wok.rescues < 1) {
+      state.wok.rescues++;
+      state.wok.cook = 88; // One rescue per load only!
+      spawnFloatingText(wc.x, wc.y - 72, 'SAVED IT!', '#7AE582');
     }
 
     audio.playToss(triggeredWokHei);
@@ -1734,6 +1803,7 @@
     state.wok.cook = 0;
     state.wok.wokHei = false;
     state.wok.burnt = false;
+    state.wok.rescues = 0;
     renderWok();
     refreshTicketMatches();
   }
@@ -1755,7 +1825,7 @@
     const p0 = centerOf(wokWrap);
     const p1 = centerOf(seatEls[seatIdx]);
     const matched = !state.wok.burnt && arraysMatch(state.wok.items, seat.req);
-    const isReady = state.wok.cook >= 64 && !state.wok.burnt;
+    const isReady = state.wok.cook >= 68 && !state.wok.burnt;
 
     if (matched && isReady) {
       // SUCCESS!
@@ -1764,22 +1834,23 @@
       state.served++;
 
       const feverMult = state.feverTimer > 0 ? 2 : 1;
-      const streakBonus = Math.min(state.streak - 1, 5) * 10;
-      const wokHeiBonus = state.wok.wokHei ? Math.round(seat.basePay * 0.25) : 0;
-      const speedBonus = Math.round((seat.patienceLeft / seat.maxPatience) * 15);
-      const earned = (seat.basePay + seat.cust.tipBonus + streakBonus + wokHeiBonus + speedBonus) * feverMult;
+      const streakBonus = Math.min(state.streak - 1, 3) * 8;
+      const wokHeiBonus = state.wok.wokHei ? Math.round(seat.basePay * 0.15) : 0;
+      const speedBonus = Math.round((seat.patienceLeft / seat.maxPatience) * 8);
+      const earned = Math.round((seat.basePay + Math.round(seat.cust.tipBonus * 0.5) + streakBonus + wokHeiBonus + speedBonus) * feverMult);
 
       state.score += earned;
-      if (state.mode === 'shift' && seat.cust.id === 'kuro') {
-        state.timeLeft = Math.min(99, state.timeLeft + 4);
-        spawnFloatingText(p1.x, p1.y - 82, '+4s!', '#7AE582');
+      if (state.mode !== 'endless' && seat.cust.id === 'kuro' && state.kuroBonusCount < 3) {
+        state.kuroBonusCount++;
+        state.timeLeft = Math.min(95, state.timeLeft + 2);
+        spawnFloatingText(p1.x, p1.y - 30, '+2s!', '#7AE582');
       }
 
       // Build Fever Gauge
       if (state.feverTimer <= 0) {
-        state.fever = Math.min(100, state.fever + (state.wok.wokHei ? 34 : 24));
+        state.fever = Math.min(100, state.fever + (state.wok.wokHei ? 14 : 10));
         if (state.fever >= 100) {
-          state.feverTimer = 10;
+          state.feverTimer = 6;
           state.fever = 100;
           gameRoot.classList.add('fever');
           showBanner('RUSH HOUR x2!', 1.25);
@@ -1791,7 +1862,7 @@
       showSeatQuip(seatIdx, quip);
       spawnFlying(p0.x, p0.y, p1.x, p1.y, '#FFD166', 18);
       spawnParticles(p1.x, p1.y - 20, '#FFD166', 20, 220, 5.5, false);
-      spawnFloatingText(p1.x, p1.y - 54, `+$${earned}`, feverMult > 1 ? '#FFE082' : '#80ED99');
+      spawnFloatingText(p1.x, p1.y - 18, `+$${earned}`, feverMult > 1 ? '#FFE082' : '#80ED99');
       audio.playServeSuccess(state.streak);
 
       const inner = seatEls[seatIdx].querySelector('.seat-inner');
@@ -1800,7 +1871,7 @@
         inner.classList.add('happy');
       }
       state.seats[seatIdx] = null;
-      state.spawnTimers[seatIdx] = Math.max(0.8, 2.2 - state.phase * 0.35);
+      state.spawnTimers[seatIdx] = Math.max(0.4, 1.5 - state.phase * 0.35);
       clearWok(false);
       updateHUD();
       setTimeout(() => { if (!state.seats[seatIdx]) renderSeat(seatIdx); }, 360);
@@ -1808,10 +1879,14 @@
       // WRONG / BURNT / UNDERCOOKED
       const reason = state.wok.burnt ? 'BURNT!' : (!isReady ? 'STILL RAW!' : 'WRONG MIX!');
       state.streak = 0;
-      seat.patienceLeft = Math.max(0, seat.patienceLeft - 5);
+      const penalty = reason === 'STILL RAW!' ? 15 : 30;
+      state.score = Math.max(0, state.score - penalty);
+      state.fever = Math.max(0, state.fever - 15);
+      seat.patienceLeft = Math.max(0, seat.patienceLeft - 6);
+      spawnFloatingText(p1.x, p1.y + 26, `-$${penalty}`, '#FF7B6B');
       const quip = seat.cust.quipsBad[Math.floor(Math.random() * seat.cust.quipsBad.length)];
       showSeatQuip(seatIdx, quip);
-      spawnFloatingText(p1.x, p1.y - 46, reason, '#FF7B6B');
+      spawnFloatingText(p1.x, p1.y - 14, reason, '#FF7B6B');
       audio.playMiss();
       const inner = seatEls[seatIdx].querySelector('.seat-inner');
       if (inner) {
@@ -1845,8 +1920,11 @@
     } else {
       recPool = RECIPES.filter(r => r.minPhase <= state.phase);
     }
+    // Later phases weight bigger recipes in
+    if (state.phase >= 3) recPool = recPool.concat(recPool.filter(r => r.req.length >= 4));
+    else if (state.phase === 2) recPool = recPool.concat(recPool.filter(r => r.req.length >= 3));
     const rec = recPool[Math.floor(Math.random() * recPool.length)];
-    const maxPat = Math.max(14, cust.patience - (state.phase - 1) * 2.2);
+    const maxPat = Math.max(9, cust.patience * 0.65 - (state.phase - 1) * 2.6);
 
     state.seats[idx] = {
       cust,
@@ -1876,7 +1954,7 @@
       return;
     }
     el.classList.remove('empty');
-    const keys = ['Q', 'W', 'E'];
+    const keys = state.mode === 'party' ? ['J', 'K', 'L'] : ['Q', 'W', 'E'];
     const chipsHtml = s.req.map(id => `<span class="req-chip" data-ing="${id}">${ING_MAP[id].svg}</span>`).join('');
     el.innerHTML = `
       <div class="seat-inner ${s.fresh ? 'entering' : ''}">
@@ -1896,7 +1974,7 @@
 
   function refreshTicketMatches() {
     const wokItems = state.wok.items;
-    const readyMatch = !state.wok.burnt && state.wok.cook >= 64;
+    const readyMatch = !state.wok.burnt && state.wok.cook >= 68;
     for (let i = 0; i < 3; i++) {
       const s = state.seats[i];
       const ticket = document.getElementById('ticket_' + i);
@@ -1944,15 +2022,15 @@
       wokStatusTag.textContent = 'BURNT!';
       wokStatusTag.className = 'wok-status-tag burning';
       wokArcFill.style.stroke = '#E53935';
-    } else if (state.wok.cook >= 102) {
+    } else if (state.wok.cook >= 104) {
       wokStatusTag.textContent = 'BURNING!';
       wokStatusTag.className = 'wok-status-tag burning';
       wokArcFill.style.stroke = '#E53935';
-    } else if (state.wok.cook >= 64) {
+    } else if (state.wok.cook >= 68) {
       wokStatusTag.textContent = state.wok.wokHei ? 'WOK HEI READY!' : 'READY! SERVE';
       wokStatusTag.className = 'wok-status-tag ready';
       wokArcFill.style.stroke = '#1F9D6B';
-    } else if (state.wok.cook >= 42) {
+    } else if (state.wok.cook >= 65) {
       wokStatusTag.textContent = 'TOSS NOW!';
       wokStatusTag.className = 'wok-status-tag hot';
       wokArcFill.style.stroke = '#F59E0B';
@@ -1988,7 +2066,7 @@
 
     if (state.feverTimer > 0) {
       hudFeverPill.style.display = 'inline-flex';
-      feverFill.style.width = `${(state.feverTimer / 10) * 100}%`;
+      feverFill.style.width = `${(state.feverTimer / 6) * 100}%`;
     } else {
       hudFeverPill.style.display = 'none';
       feverFill.style.width = `${state.fever}%`;
@@ -2000,29 +2078,32 @@
     audio.updateSizzle(0, false);
     gameRoot.classList.remove('fever');
 
-    const key = state.mode === 'shift' ? 'mw_best_shift' : 'mw_best_endless';
-    const prev = state.mode === 'shift' ? state.bestShift : state.bestEndless;
-    const isNew = state.score > prev;
-    if (isNew) {
+    const key = state.mode === 'shift' ? 'mw_best_shift' : (state.mode === 'party' ? 'mw_best_party' : 'mw_best_endless');
+    const prev = state.mode === 'shift' ? state.bestShift : (state.mode === 'party' ? state.bestParty : state.bestEndless);
+    const isNew = state.score > prev && prev > 0;
+    if (state.score > prev) {
       if (state.mode === 'shift') state.bestShift = state.score;
+      else if (state.mode === 'party') state.bestParty = state.score;
       else state.bestEndless = state.score;
       saveBest(key, state.score);
     }
 
+    const T = state.mode === 'endless' ? [3500, 2400, 1400] : (state.mode === 'party' ? [3000, 2100, 1200] : [2600, 1800, 1100]);
     let rank = 'C', msg = 'Keep practicing your toss timing!';
-    if (state.score >= 1200) { rank = 'S'; msg = 'Legendary Wok Master of the Night Market!'; }
-    else if (state.score >= 750) { rank = 'A'; msg = 'The whole alley is cheering for seconds!'; }
-    else if (state.score >= 400) { rank = 'B'; msg = 'Strong service! Hit more Wok Hei tosses.'; }
+    if (state.score >= T[0]) { rank = 'S'; msg = 'Legendary Wok Master of the Night Market!'; }
+    else if (state.score >= T[1]) { rank = 'A'; msg = 'The whole alley is cheering for seconds!'; }
+    else if (state.score >= T[2]) { rank = 'B'; msg = 'Strong service! Hit more Wok Hei tosses.'; }
 
-    document.getElementById('endEyebrow').textContent = state.mode === 'shift' ? 'SHIFT COMPLETE' : 'MARKET CLOSED';
+    document.getElementById('endEyebrow').textContent = state.mode === 'party' ? '2P PARTY COMPLETE' : (state.mode === 'shift' ? 'SHIFT COMPLETE' : 'MARKET CLOSED');
     document.getElementById('endRank').textContent = rank;
-    document.getElementById('endTitle').textContent = isNew ? 'NEW HIGH SCORE!' : 'GREAT SERVICE!';
+    const rankTitle = rank === 'S' ? 'WOK LEGEND!' : rank === 'A' ? 'GREAT SERVICE!' : rank === 'B' ? 'SOLID SHIFT!' : (state.score <= 0 ? 'ROUGH NIGHT...' : 'KEEP PRACTICING!');
+    document.getElementById('endTitle').textContent = isNew ? 'NEW HIGH SCORE!' : rankTitle;
     document.getElementById('endSubtitle').textContent = msg;
     document.getElementById('statScore').textContent = '$' + state.score;
     document.getElementById('statServed').textContent = String(state.served);
     document.getElementById('statWokHei').textContent = String(state.wokHeiCount);
     document.getElementById('statStreak').textContent = String(state.bestStreak);
-    document.getElementById('endBest').textContent = `BEST SHIFT: $${state.bestShift}  •  ENDLESS: $${state.bestEndless}`;
+    document.getElementById('endBest').textContent = `BEST SHIFT: $${state.bestShift}  •  ENDLESS: $${state.bestEndless}  •  2P PARTY: $${state.bestParty}`;
 
     endOverlay.classList.remove('hidden');
     audio.playFever();
@@ -2053,7 +2134,7 @@
       return ft.t < ft.dur;
     });
 
-    if (state.screen !== 'playing') return;
+    if (state.screen !== 'playing' || state.paused) return;
 
     state.elapsed += dt;
     if (state.wok.tossCd > 0) state.wok.tossCd -= dt;
@@ -2068,10 +2149,12 @@
       }
     }
 
+    if (state.feverTimer <= 0 && state.fever > 0) state.fever = Math.max(0, state.fever - dt * 1.5);
+
     // Timer & Phase Progression
-    if (state.mode === 'shift') {
+    if (state.mode !== 'endless') {
       state.timeLeft -= dt;
-      const newPhase = state.timeLeft <= 28 ? 3 : (state.timeLeft <= 60 ? 2 : 1);
+      const newPhase = state.timeLeft <= 32 ? 3 : (state.timeLeft <= 62 ? 2 : 1);
       if (newPhase > state.phase) {
         state.phase = newPhase;
         showBanner(newPhase === 2 ? 'PEAK RUSH!' : 'MIDNIGHT FEVER!', 1.1);
@@ -2111,11 +2194,12 @@
         if (s.patienceLeft <= 0) {
           // Customer left angry
           const p1 = centerOf(seatEls[i]);
-          spawnFloatingText(p1.x, p1.y - 44, 'LEFT ANGRY!', '#FF7B6B');
+          spawnFloatingText(p1.x, p1.y - 14, 'LEFT ANGRY!', '#FF7B6B');
+          if (state.mode !== 'endless') state.score = Math.max(0, state.score - 40);
           audio.playMiss();
           state.streak = 0;
           state.seats[i] = null;
-          state.spawnTimers[i] = 1.8;
+          state.spawnTimers[i] = 1.0;
           renderSeat(i);
           if (state.mode === 'endless') {
             state.lives--;
@@ -2131,9 +2215,9 @@
 
     // Wok Cooking Simulation
     if (state.wok.items.length > 0 && !state.wok.burnt) {
-      const cookRate = state.feverTimer > 0 ? 25 : 19;
+      const cookRate = state.feverTimer > 0 ? 24 : 19;
       state.wok.cook += cookRate * dt;
-      const isBurning = state.wok.cook >= 102;
+      const isBurning = state.wok.cook >= 104;
       audio.updateSizzle(isBurning ? 1.0 : 0.6, isBurning);
 
       // Ambient rising steam
@@ -2147,7 +2231,7 @@
         );
       }
 
-      if (state.wok.cook >= 134) {
+      if (state.wok.cook >= 126) {
         state.wok.burnt = true;
         const wc = centerOf(wokWrap);
         spawnFloatingText(wc.x, wc.y - 50, 'BURNT!', '#FF7B6B');
@@ -2238,6 +2322,9 @@
 
   document.getElementById('btnStartShift').addEventListener('click', () => startGame('shift'));
   document.getElementById('btnStartEndless').addEventListener('click', () => startGame('endless'));
+  document.getElementById('btnStartParty').addEventListener('click', () => startGame('party'));
+  document.getElementById('btnResume').addEventListener('click', () => setPaused(false));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
   document.getElementById('btnPlayAgain').addEventListener('click', () => startGame(state.mode));
   document.getElementById('btnEndMenu').addEventListener('click', returnToMenu);
   btnHome.addEventListener('click', returnToMenu);
@@ -2252,8 +2339,19 @@
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.code)) {
       ev.preventDefault();
     }
-    if (state.screen !== 'playing') return;
+    if (ev.code === 'KeyP' || ev.code === 'Escape') { setPaused(!state.paused); return; }
+    if (state.screen !== 'playing' || state.paused) return;
 
+    if (state.mode === 'party') {
+      const pid = Object.keys(PARTY_KEYS).find(id => PARTY_KEYS[id] === ev.key);
+      if (pid) { addIngredient(pid, document.getElementById('ing_' + pid)); return; }
+      if (ev.code === 'Space') { tossWok(); return; }              // P1 toss
+      if (ev.key === '0') { clearWok(true); return; }               // P2 dump
+      if (ev.code === 'KeyJ') { serveSeat(0); return; }             // P2 serve
+      if (ev.code === 'KeyK') { serveSeat(1); return; }
+      if (ev.code === 'KeyL') { serveSeat(2); return; }
+      return;
+    }
     const ing = INGREDIENTS.find(i => i.key === ev.key);
     if (ing) {
       addIngredient(ing.id, document.getElementById('ing_' + ing.id));
@@ -2266,11 +2364,13 @@
     if (ev.code === 'KeyE') { serveSeat(2); return; }
   });
 
+  window.__mw = { state, startGame, addIngredient, tossWok, serveSeat, clearWok };
+
   // --- Boot ---
   window.onload = () => {
     buildPrepStation();
     resize();
-    document.getElementById('titleBest').textContent = `BEST SHIFT: $${state.bestShift}  •  ENDLESS: $${state.bestEndless}`;
+    document.getElementById('titleBest').textContent = `BEST SHIFT: $${state.bestShift}  •  ENDLESS: $${state.bestEndless}  •  2P PARTY: $${state.bestParty}`;
     if (rafId !== null) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(loop);
   };
