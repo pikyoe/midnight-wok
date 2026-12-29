@@ -44,8 +44,10 @@
 
   #gameRoot {
     position: relative;
-    width: 100vw;
+    width: 100%;
     height: 100vh;
+    height: 100svh;
+    height: 100dvh;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -732,7 +734,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 12px;
     z-index: 40;
     background: rgba(16, 8, 4, 0.36);
     backdrop-filter: blur(4px);
@@ -752,6 +754,9 @@
     padding: clamp(20px, 3vw, 28px) clamp(20px, 3.2vw, 30px);
     max-width: 470px;
     width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     text-align: center;
     box-shadow: 0 10px 0 var(--ink), var(--shadow);
     animation: cardIn 0.28s cubic-bezier(0.22, 1.15, 0.36, 1);
@@ -964,11 +969,14 @@
 
   /* Mobile Responsive Reflow */
   @media (max-width: 720px) {
+    .hud { padding: 6px 10px; }
+    .icon-btn { width: 34px; height: 34px; }
+    .fever-track { top: 48px; }
     .kitchen-deck {
       grid-template-columns: 1fr;
-      grid-template-rows: auto auto;
-      gap: 8px;
-      padding: 8px 8px 12px;
+      grid-template-rows: auto auto auto;
+      gap: 6px;
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
     }
     .wok-station {
       order: -1;
@@ -977,8 +985,8 @@
       gap: 12px;
     }
     .wok-wrap {
-      width: 118px;
-      height: 106px;
+      width: 92px;
+      height: 84px;
     }
     .wok-status-bar {
       flex-direction: column;
@@ -988,15 +996,44 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
     }
-    #prepRight {
-      margin-top: -2px;
-    }
+    .ing-btn { padding: 4px 2px 3px; border-radius: 14px; }
+    .ing-btn svg { width: 30px; height: 30px; }
+    .ing-label { font-size: 10px; }
     .ing-key, .ticket-key {
       display: none;
     }
     .hud-pill { padding: 4px 9px; font-size: 12px; }
-    .customers-row { height: clamp(165px, 31vh, 230px); }
-    .customer-img { height: clamp(92px, 17vh, 136px); }
+    .customers-row { height: clamp(138px, 26dvh, 215px); }
+    .customer-img { height: clamp(78px, 15dvh, 122px); }
+    .counter-lip { height: 12px; }
+  }
+
+  /* Short screens (landscape phones, browser chrome eating height) */
+  @media (max-height: 560px) {
+    .hud { padding: 5px 10px; }
+    .icon-btn { width: 32px; height: 32px; }
+    .fever-track { top: 44px; }
+    .customers-row { height: clamp(92px, 30dvh, 155px); }
+    .customer-img { height: clamp(54px, 17dvh, 92px); }
+    .counter-lip { height: 10px; }
+    .kitchen-deck {
+      gap: 6px;
+      padding: 6px 10px calc(7px + env(safe-area-inset-bottom, 0px));
+    }
+    .wok-wrap { width: 96px; height: 86px; }
+    .ing-btn { padding: 3px 2px; border-radius: 13px; }
+    .ing-btn svg { width: 28px; height: 28px; }
+    .ing-label { font-size: 10px; }
+    .card { padding: 14px 18px; border-radius: 20px; }
+    h1.game-title { font-size: clamp(26px, 6vw, 36px); }
+    .tagline { margin: 4px 0 8px; font-size: 12.5px; }
+    .cast-strip { height: 38px; margin: 4px auto 2px; }
+    .cast-strip img { height: 36px; }
+    .how-row { margin-bottom: 10px; }
+    .how-step { padding: 5px 4px; font-size: 10px; }
+    .btn { padding: 9px 12px; font-size: 14px; }
+    .hint-line { margin-top: 8px; padding-top: 6px; }
+    .eyebrow { margin-bottom: 6px; }
   }
 </style>
 </head>
