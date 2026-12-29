@@ -62,8 +62,6 @@
     background-size: cover;
     background-position: center 35%;
     z-index: 0;
-    transform: scale(1.02);
-    transition: filter 0.6s ease;
   }
 
   .bg-vignette {
@@ -82,9 +80,6 @@
       radial-gradient(circle at 50% 45%, rgba(255, 185, 45, 0.34) 0%, rgba(168, 52, 20, 0.25) 62%, rgba(28, 8, 4, 0.65) 100%);
   }
 
-  #gameRoot.fever .bg-layer {
-    filter: saturate(1.25) brightness(1.08);
-  }
 
   /* FX Overlay Canvas */
   #fxCanvas {
@@ -223,9 +218,11 @@
 
   .fever-fill {
     height: 100%;
-    width: 0%;
+    width: 100%;
+    transform: scaleX(0);
     background: linear-gradient(90deg, #F59E0B, #FF4D3D, #FFD166);
-    transition: width 0.2s ease;
+    transform-origin: left center;
+    will-change: transform;
   }
 
   /* Playfield: Customers Row */
@@ -320,7 +317,7 @@
     padding: 6px 8px 5px;
     margin-bottom: -10px;
     z-index: 16;
-    box-shadow: 0 5px 0 rgba(43, 25, 17, 0.85), 0 8px 18px rgba(0,0,0,0.35);
+    box-shadow: 0 5px 0 rgba(43, 25, 17, 0.85);
     min-width: min(168px, 29vw);
     max-width: 196px;
     transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
@@ -425,7 +422,8 @@
     height: 100%;
     width: 100%;
     background: var(--jade);
-    transition: width 0.12s linear, background-color 0.2s ease;
+    transform-origin: left center;
+    will-change: transform;
   }
 
   .customer-img {
@@ -1004,7 +1002,7 @@
     }
     .hud-pill { padding: 4px 9px; font-size: 12px; }
     .customers-row { height: clamp(138px, 26dvh, 215px); }
-    .customer-img { height: clamp(78px, 15dvh, 122px); }
+    .customer-img { height: clamp(78px, 15dvh, 122px); filter: none; }
     .counter-lip { height: 12px; }
   }
 
@@ -1579,7 +1577,7 @@
   };
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     viewW = window.innerWidth;
     viewH = window.innerHeight;
     fxCanvas.width = Math.round(viewW * dpr);
@@ -1998,17 +1996,23 @@
     }
   }
 
+  let lastWokSig = null, lastWokStatus = null;
   function renderWok() {
-    wokContents.innerHTML = state.wok.items.map(id => {
-      const style = state.wok.burnt ? 'filter: brightness(0.28) grayscale(0.85);' : '';
-      return `<div class="wok-food-item" style="${style}">${ING_MAP[id].svg}</div>`;
-    }).join('');
+    const sig = state.wok.items.join(',') + (state.wok.burnt ? '|burnt' : '');
+    if (sig !== lastWokSig) {
+      lastWokSig = sig;
+      wokContents.innerHTML = state.wok.items.map(id => {
+        const style = state.wok.burnt ? 'filter: brightness(0.28) grayscale(0.85);' : '';
+        return `<div class="wok-food-item" style="${style}">${ING_MAP[id].svg}</div>`;
+      }).join('');
+    }
 
     const pct = Math.min(1, state.wok.cook / 100);
     const circ = 446;
     wokArcFill.style.strokeDashoffset = String(circ * (1 - pct));
 
     if (state.wok.items.length === 0) {
+      lastWokStatus = null;
       wokStatusTag.style.display = 'none';
       burnerFlame.classList.remove('hot');
       wokArcFill.style.stroke = '#F59E0B';
@@ -2017,6 +2021,9 @@
 
     wokStatusTag.style.display = 'block';
     burnerFlame.classList.add('hot');
+    const statusKey = state.wok.burnt ? 'burnt' : state.wok.cook >= 104 ? 'burning' : state.wok.cook >= 68 ? (state.wok.wokHei ? 'hei' : 'ready') : state.wok.cook >= 65 ? 'toss' : 'sizzle';
+    if (statusKey === lastWokStatus) return;
+    lastWokStatus = statusKey;
 
     if (state.wok.burnt) {
       wokStatusTag.textContent = 'BURNT!';
@@ -2041,14 +2048,17 @@
     }
   }
 
+  const hudCache = {};
+  function setText(el, key, val) { if (hudCache[key] !== val) { hudCache[key] = val; el.textContent = val; } }
   function updateHUD() {
-    hudScore.textContent = String(state.score);
+    setText(hudScore, 'score', String(state.score));
     const mins = Math.floor(Math.max(0, state.timeLeft) / 60);
     const secs = Math.floor(Math.max(0, state.timeLeft) % 60);
-    hudTimer.textContent = `${mins}:${String(secs).padStart(2, '0')}`;
-    hudPhaseLabel.textContent = state.phase === 1 ? 'EVENING' : (state.phase === 2 ? 'PEAK RUSH' : 'MIDNIGHT');
+    setText(hudTimer, 'timer', `${mins}:${String(secs).padStart(2, '0')}`);
+    setText(hudPhaseLabel, 'phase', state.phase === 1 ? 'EVENING' : (state.phase === 2 ? 'PEAK RUSH' : 'MIDNIGHT'));
 
-    if (state.mode === 'endless') {
+    if (state.mode === 'endless' && hudCache.lives !== state.lives) {
+      hudCache.lives = state.lives;
       livesContainer.innerHTML = '';
       for (let i = 0; i < 3; i++) {
         const d = document.createElement('span');
@@ -2059,17 +2069,17 @@
 
     if (state.streak >= 2) {
       hudComboPill.style.display = 'inline-flex';
-      hudComboPill.textContent = `x${state.streak}`;
+      setText(hudComboPill, 'combo', `x${state.streak}`);
     } else {
       hudComboPill.style.display = 'none';
     }
 
     if (state.feverTimer > 0) {
       hudFeverPill.style.display = 'inline-flex';
-      feverFill.style.width = `${(state.feverTimer / 6) * 100}%`;
+      feverFill.style.transform = `scaleX(${state.feverTimer / 6})`;
     } else {
       hudFeverPill.style.display = 'none';
-      feverFill.style.width = `${state.fever}%`;
+      feverFill.style.transform = `scaleX(${state.fever / 100})`;
     }
   }
 
@@ -2186,10 +2196,17 @@
       } else {
         s.patienceLeft -= dt;
         const pct = Math.max(0, s.patienceLeft / s.maxPatience);
-        const pf = document.getElementById('pat_' + i);
-        if (pf) {
-          pf.style.width = `${pct * 100}%`;
-          pf.style.backgroundColor = pct > 0.5 ? '#1F9D6B' : (pct > 0.25 ? '#F59E0B' : '#E53935');
+        s.patTick = (s.patTick || 0) - dt;
+        if (s.patTick <= 0) {
+          s.patTick = 0.1;
+          const pf = document.getElementById('pat_' + i);
+          if (!pf || !document.getElementById('ticket_' + i)) {
+            renderSeat(i); // self-heal: active customer must always show its order card
+          } else {
+            pf.style.transform = `scaleX(${pct})`;
+            const col = pct > 0.5 ? '#1F9D6B' : (pct > 0.25 ? '#F59E0B' : '#E53935');
+            if (pf.dataset.col !== col) { pf.dataset.col = col; pf.style.backgroundColor = col; }
+          }
         }
         if (s.patienceLeft <= 0) {
           // Customer left angry
@@ -2238,7 +2255,8 @@
         audio.playMiss();
       }
       renderWok();
-      refreshTicketMatches();
+      const readyNow = !state.wok.burnt && state.wok.cook >= 68;
+      if (readyNow !== state._readyFlag) { state._readyFlag = readyNow; refreshTicketMatches(); }
     } else {
       audio.updateSizzle(0, false);
     }
@@ -2246,7 +2264,13 @@
     updateHUD();
   }
 
+  let fxDirty = false;
   function drawFX() {
+    if (!particles.length && !flyingIcons.length && !floatingTexts.length) {
+      if (fxDirty) { fxCtx.clearRect(0, 0, viewW, viewH); fxDirty = false; }
+      return;
+    }
+    fxDirty = true;
     fxCtx.clearRect(0, 0, viewW, viewH);
 
     // Flying icons
