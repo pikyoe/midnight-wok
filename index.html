@@ -1322,7 +1322,7 @@
         this.master.gain.value = 1.6;
         const comp = this.ctx.createDynamicsCompressor();
         this.master.connect(comp);
-        comp.connect(this.master || this.ctx.destination);
+        comp.connect(this.ctx.destination);
         this.noiseBuf = this.makeNoise(1.5);
         this.initSizzle();
       }
