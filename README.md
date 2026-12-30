@@ -2,6 +2,8 @@
 
 A cozy-frantic street-food arcade game built for **Chroma Awards Season 2 (Game Division — Arcade & Party)**.
 
+**Play Live:** [https://pikyoe.github.io/midnight-wok/](https://pikyoe.github.io/midnight-wok/)
+
 Toss the cast-iron wok under glowing night-market lanterns, time your **Wok Hei** flips, serve four illustrated regular customers, and trigger **Rush Hour x2** fever!
 
 ## Features
@@ -11,7 +13,7 @@ Toss the cast-iron wok under glowing night-market lanterns, time your **Wok Hei*
   - **2P Party Co-op (90s):** Two players share one wok. P1 (red) works the left bowls — Noodle / Rice / Egg (`1`–`3`) — and tosses (`SPACE`); P2 (teal) works the right bowls — Shrimp / Chili / Scallion (`7`–`9`), serves (`J` / `K` / `L`), and dumps (`0`). Most recipes need ingredients from both sides, so neither player can cook alone. On touch, each player taps their own side's bowls and taps a customer to serve.
 - **Tactile Wok Cooking:** Drop ingredients (`1`–`6`), time **TOSS (`SPACE`)** in the green sweet spot for **Wok Hei (+15%)** — one rescue toss per load, wrong serves cost money, keep dishes from burning, and dump mistakes (`T`).
 - **4 Hand-Illustrated Customers:** *Uncle Budi*, *Mika*, *Critic Ren*, and *Kuro the Cat* — each with unique patience, tip bonuses, and quips.
-- **Original Synthesized Audio:** Zero external sound files — real-time Web Audio API wok sizzle, ceramic drops, toss whoosh, pentatonic serving chimes, and counter service bell.
+- **Original Synthesized Audio:** Zero external sound files — real-time Web Audio API looping pentatonic BGM (112 BPM pluck + bass), wok sizzle, ceramic drops, toss whoosh, serving chimes, and counter service bell.
 - **Self-Contained & Responsive:** Plays smoothly on desktop (keyboard/mouse) and mobile/tablet (touch) with zero external network dependencies.
 
 ## Controls
@@ -22,6 +24,7 @@ Toss the cast-iron wok under glowing night-market lanterns, time your **Wok Hei*
 | Dump Burnt / Mistake | `T` or `Backspace` | Tap **DUMP** button |
 | Serve Seat 1 / 2 / 3 | `Q` / `W` / `E` | Tap the customer / order ticket |
 | Pause | `P` or `ESC` | — (auto-pauses when tab is hidden) |
+| Mute Audio | — | Tap speaker icon (top-right HUD) |
 
 ### 2P Party Co-op controls
 | Player | Bowls | Other actions |
@@ -52,5 +55,5 @@ midnight-wok/
 
 ## AI Tools & Creative Process Disclosure
 - **Visual Art:** Night market alley background and 4 character portraits generated via AI image generation with cohesive gouache storybook direction, then cropped, alpha-trimmed, and WebP/JPEG-optimized for instant web loading.
-- **Audio:** 100% original procedural soundscape synthesized live via the Web Audio API (no copyrighted music or external assets).
+- **Audio:** 100% original procedural soundscape and looping pentatonic background music synthesized live via the Web Audio API (no copyrighted music or external assets).
 - **Code & Design:** Human-directed game architecture, balance, UI/UX, and SVG ingredient/wok craftsmanship built collaboratively with an AI coding assistant.
